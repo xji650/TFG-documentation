@@ -186,7 +186,7 @@ A més, l'assoliment de la condició \texttt{Ready} del Pod substitut no garante
 
 \textbf{Anàlisi de l'Execució Anòmala (\textit{Outlier}):}
 
-Cal destacar que en una de les execucions sobre K3s (protocol ZeroMQ-MessagePack) es va produir un \textit{outlier} de 261.450~ms (més de 4 minuts). 
+Cal destacar que en una de les execucions sobre K3s (protocol ZeroMQ-MessagePack) es va produir un \textit{outlier}: el Pod de \texttt{node-b} va trigar 521.321~ms (\textasciitilde 8,7~minuts) a assolir la condició \texttt{Ready}, de manera que el valor mitjà d'aquella sessió va ser de 261.450~ms. 
 No s'ha pogut determinar amb certesa la causa d'aquest retard. 
 Una possible hipòtesi és que estigui relacionat amb un bloqueig temporal (\textit{lock}) durant la gestió de l'adreça IP virtual per part de Flannel, tot i que aquesta explicació no s'ha pogut verificar.
 
@@ -228,7 +228,7 @@ Per mostrar l'impacte de l'execució anòmala, la Taula~\ref{tab:estadistiques_m
         \textbf{Màxim Registrat} & 509,38~ms & 261.450~ms \\
         \bottomrule
     \end{tabular}
-    \caption{Resum estadístic del temps fins al criteri de recuperació incloent totes les execucions. La mitjana de K3s és aproximada.}
+    \caption{Resum estadístic del temps fins al criteri de recuperació incloent totes les execucions. Cada valor correspon a una sessió (mitjana dels dos nodes). La mitjana de K3s és aproximada.}
     \label{tab:estadistiques_mttr_complet}
 \end{table}
 

@@ -73,7 +73,7 @@ La recollida de dades s'ha articulat mitjançant un flux de treball completament
 \begin{itemize}
     \item \textbf{Purga i desplegament inicial:} S'esborren els contenidors i volums previs i s'elimina la memòria cau per reiniciar l'entorn des d'un estat base homogeni abans de cada cicle.
     \item \textbf{Període d'estabilització:} S'apliquen intervals d'espera programats per evitar fenòmens d'estrangulament tèrmic (\textit{thermal throttling}) al maquinari i permetre que els serveis base assoleixin un estat estacionari abans de mesurar els consums.
-    \item \textbf{Cicle de càrrega:} S'aplica un patró de sol·licituds concurrents continuat per avaluar el comportament del sistema sota condicions de pressió operativa sostinguda.
+    \item \textbf{Cicle de càrrega:} El client s'executa dues vegades consecutives per sessió. En cada execució, el Master envia les 2.000 primeres imatges del conjunt de test de MNIST, repartides a parts iguals entre els dos \textit{Workers} (1.000 imatges per node), i espera les prediccions de tots dos.
     \item \textbf{Centralització de registres:} Les lectures generades s'extreuen dels registres del sistema operatiu i s'emmagatzemen automàticament en un fitxer estructurat de tipus CSV per facilitar el tractament estadístic posterior.
 \end{itemize}
 
@@ -88,12 +88,12 @@ L'impacte de cada arquitectura es quantifica a través de quatre indicadors prin
         $$ Throughput = \frac{N}{T_{total}} \quad \text{[img/s]} $$
     
     \item \textbf{Consum Mitjà de Recursos (RAM i CPU):} El consum base (en repòs) s'avalua capturant $k$ mostres discretes del monitoratge del sistema (mitjançant \texttt{ps} o cgroups) durant un període d'estabilització. La petjada de memòria es calcula com la mitjana aritmètica d'aquestes lectures:
-        $$ \overline{RAM}_{rep\text{ò}s} = \frac{1}{k} \sum_{i=1}^{k} RAM_i \quad \text{[MB]} $$    \item \textbf{Temps Mitjà de Recuperació (MTTR):} Temps requerit pel sistema (en mil·lisegons) per restablir el servei després de provocar la terminació forçada del procés principal mitjançant senyals de caiguda abrupta.
+        $$ \overline{RAM}_{rep\text{ò}s} = \frac{1}{k} \sum_{i=1}^{k} RAM_i \quad \text{[MB]} $$    \item \textbf{Temps Mitjà de Recuperació (MTTR):} Temps requerit pel sistema (en mil·lisegons) per restablir el servei després de provocar la terminació forçada del procés principal mitjançant senyals de caiguda abrupta. En cada sessió es provoca la fallada en els dos \textit{Workers}, i l'MTTR de la sessió és la mitjana dels dos temps de recuperació.
 
     \end{itemize}
 
 \subsection{Tractament de Valors Atípics (Outliers)}
 \label{subsec:tractament_dades}
-Durant els assajos de tolerància a fallades sobre Kubernetes, es va registrar un valor anòmal en una de les iteracions, amb un temps de recuperació de 261.450~ms (\textasciitilde 4,3~minuts). Aquest retard va ser causat per una retenció temporal (\textit{lock}) en l'alliberament de la xarxa virtual gestionada per Flannel.
+Durant els assajos de tolerància a fallades sobre Kubernetes amb el protocol ZeroMQ-MessagePack, en una de les sessions el Pod del node \texttt{node-b} va trigar 521.321~ms (\textasciitilde 8,7~minuts) a assolir la condició \texttt{Ready}, mentre que el de \texttt{node-a} es va recuperar en 1.580~ms. Com que l'MTTR de cada sessió és la mitjana dels dos nodes, el valor registrat per a aquesta sessió és de 261.450~ms. No s'ha pogut determinar la causa amb certesa; una possible hipòtesi és un bloqueig temporal en la gestió de l'adreça IP virtual per part de Flannel. Al conjunt de dades de K3s s'observa un segon valor anòmal de característiques similars amb el protocol gRPC-Protobuf (253.320~ms de mitjana de la sessió, també a causa de \texttt{node-b}), que no afecta la comparativa final, ja que aquesta es basa exclusivament en ZeroMQ-MessagePack.
 
 En comptes de suprimir la dada o recórrer a la imputació estadística, s'ha optat per segregar aquest registre de l'anàlisi de tendència central. Així, les mètriques resum (mitjana, mediana i desviació estàndard) es presenten excloent aquest valor per caracteritzar el comportament nominal de l'orquestrador en condicions d'estabilitat. No obstant això, el cas s'analitza de manera monogràfica en el capítol de resultats, ja que posa de manifest una vulnerabilitat pròpia dels mecanismes de coordinació en xarxes virtuals definides per programari (SDN).
