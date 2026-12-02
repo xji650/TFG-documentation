@@ -48,7 +48,7 @@ L'orquestració s'encarrega d'automatitzar el desplegament, l'escalabilitat i la
 \section{L'Enfocament Natiu: Systemd, Quadlets i Ansible}
 Per superar aquesta limitació, s'ha impulsat una alternativa tècnica —promoguda inicialment per Red Hat— que proposa un canvi de paradigma: en comptes d'afegir un agent extern (\texttt{kubelet}) que consumeixi recursos de manera constant en un dispositiu limitat, per què no delegar aquesta funció en el gestor de processos natiu que Linux ja incorpora per defecte?  
 
-Aquí és on entra Systemd, el sistema d'inicialització estàndard de Linux, dissenyat per arrencar serveis i reiniciar-los de forma gairebé instantània si fallen. Si bé anteriorment integrar contenidors amb Systemd exigia redactar fitxers de servei complexos (\textit{Legacy}), avui dia s'empren els \textit{Quadlets} \cite{podman_systemd_unit}, una utilitat nativa de Podman que permet definir els contenidors de manera declarativa i traduir-les automàticament a serveis gestionats directament pel \textit{kernel}.
+Aquí és on entra Systemd, el sistema d'inicialització estàndard de Linux, dissenyat per arrencar serveis i reiniciar-los de forma gairebé instantània si fallen. Si bé anteriorment integrar contenidors amb Systemd exigia redactar fitxers de servei complexos (\textit{Legacy}), avui dia s'empren els \textit{Quadlets} \cite{podman_systemd_unit}, una utilitat nativa de Podman que permet definir els contenidors de manera declarativa i traduir-los automàticament a unitats de servei gestionades directament per Systemd.
 
 \textbf{La simulació d'un orquestrador mitjançant Ansible:}
 Com que Systemd i Podman operen de manera aïllada a cada màquina, l'arquitectura s'estén mitjançant Ansible, una eina d'automatització sense agents. Combinant aquestes tecnologies, és possible replicar l'estabilitat d'un orquestrador sencer estalviant-se el sobrecost estructural:
@@ -70,7 +70,7 @@ La informació s'estructura habitualment sota dos enfocaments. D'una banda, els 
 \begin{itemize}
     \item \textbf{HTTP/REST:} L'estàndard web clàssic, generalment combinat amb JSON. Malgrat la seva simplicitat d'implementació, resulta pesat per a un flux massiu de missatges a causa del volum de les capçaleres de xarxa.
     \item \textbf{gRPC:} Desenvolupat per Google, empra el protocol HTTP/2 conjuntament amb la serialització binària de Protobuf. Permet la multiplexació de peticions i ofereix un rendiment òptim en arquitectures de microserveis.
-    \item \textbf{ZeroMQ:} Més enllà d'un protocol rígid, es tracta d'una llibreria de missatgeria d'alt rendiment i sense intermediaris (\textit{brokerless}). Permet la comunicació asíncrona directa de memòria a memòria, essent una de les alternatives més ràpides per gestionar un volum elevat de missatges per segon en xarxes locals.
+    \item \textbf{ZeroMQ:} Més enllà d'un protocol rígid, es tracta d'una llibreria de missatgeria d'alt rendiment i sense intermediaris (\textit{brokerless}). Ofereix patrons de comunicació síncrons i asíncrons (com ara \textit{Request-Reply} o \textit{Publish-Subscribe}) sobre TCP o, dins d'una mateixa màquina, mitjançant IPC, i és una de les alternatives més ràpides per gestionar un volum elevat de missatges per segon en xarxes locals.
 \end{itemize}
 
 \section{Exigències computacionals de les càrregues de treball d'intel·ligència artificial}
