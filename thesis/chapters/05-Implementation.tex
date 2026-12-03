@@ -10,7 +10,7 @@
 Aquest capítol detalla la implementació tècnica de l'entorn de proves, descrivint l'arquitectura de programari, les eines de desenvolupament utilitzades i els procediments d'automatització dissenyats per extreure dades comparatives fiables.
 \section{Tecnologies, Llenguatges i Eines Utilitzades}
 \begin{itemize}
-    \item \textbf{Ansible:} Podman (mitjançant Buildah) construeix les imatges i executa els contenidors en mode \textit{rootless}. La gestió dels grups de control dels contenidors es configura amb l'opció global \texttt{--cgroup-manager=cgroupfs}.
+    \item \textbf{Ansible:} Eina d'automatització sense agents utilitzada per aprovisionar els nodes, distribuir els artefactes i desplegar els serveis mitjançant \textit{playbooks}, tant en l'arquitectura nativa com en K3s.
     \item \textbf{Podman i Systemd:} Tecnologies base per a l'arquitectura nativa. Podman construeix les imatges ajustant el gestor de recursos (\texttt{--cgroup-manager=cgroupfs}) i les executa en mode \textit{rootless}. El cicle de vida es delega a fitxers declaratius Quadlet gestionats per Systemd.  
     \item \textbf{K3s i \texttt{kubectl}:} Distribució lleugera de Kubernetes utilitzada com a referència d'orquestrador perimetral.  
     \item \textbf{Python (PyTorch i Lògica de Xarxa):} Llenguatge principal de programació del projecte. S'ha utilitzat per desenvolupar tota la lògica dels nodes mestre i treballador (\textit{Master/Worker}), i per implementar els diferents protocols de comunicació avaluats (HTTP-JSON, gRPC, ZeroMQ). A més, s'ha utilitzat programació en Python per automatitzar la descàrrega del conjunt de dades MNIST del núvol i per dissenyar, entrenar i exportar el model d'Intel·ligència Artificial mitjançant la llibreria especialitzada PyTorch.
@@ -205,7 +205,7 @@ Aquests suborquestradors iteren seqüencialment sobre els protocols executant le
 
 \begin{itemize}
     \item \textbf{Inicialització i Estabilització:} S'executa una neteja total de l'entorn previ i es desplega la infraestructura des de zero. S'apliquen pauses d'estabilització (de 15 segons en K3s) per permetre que els processos en segon pla com el \textit{metrics-server} s'assentin i recullin dades fiables del consum base.
-    \item \textbf{Enginyeria del Caos:} Destrucció abrupta del procés actiu i mesura del Temps Mitjà de Recuperació (MTTR) mitjançant consultes periòdiques cada 50~ms a l'estat del sistema.
+    \item \textbf{Enginyeria del Caos:} Destrucció abrupta del procés actiu i mesura del Temps Mitjà de Recuperació (MTTR) mitjançant consultes periòdiques cada 50~ms en Systemd i cada 100~ms en K3s a l'estat del sistema.
     \item \textbf{Bucle d'Estrès i Extracció (\textit{Data Lake}):} Execució de dos llançaments consecutius del client Python per saturar la xarxa; les mètriques de cada sessió es calculen com la mitjana d'aquests dos llançaments. El procés complet es va repetir en 10 sessions independents per protocol i plataforma. Un cop finalitzats, un \textit{script} de Python incrustat dins de Bash analitza els registres en text pla mitjançant expressions regulars (Regex) i bolca dinàmicament totes les mètriques estructurades (latència, \textit{Throughput}, memòria màxima, etc.) al fitxer consolidat \texttt{resultados\_globales.csv}.
 \end{itemize}
 

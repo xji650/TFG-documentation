@@ -56,7 +56,7 @@ En les proves realitzades, aquesta configuració assoleix un temps de processame
 \textbf{3. Eficiència de Memòria i el Límit del Transport (ZeroMQ)}  
 Tot i l'alta velocitat de gRPC, el seu motor intern basat en HTTP/2 afegeix un \textit{overhead} de capçaleres innecessari. 
 Substituir gRPC per ZeroMQ, que proporciona una capa de missatgeria sobre TCP sense necessitat d'un broker intermedi, permet obtenir un throughput superior en les proves realitzades.
-Tal com s'il·lustra a la Figura \ref{fig:comparativa_protocols_ram}, les arquitectures basades en ZeroMQ presenten la petjada de memòria (\textit{RAM Footprint}) més baixa sota estrès (\textasciitilde 278-283~MB), aconseguint un estalvi crític per a dispositius \textit{Edge} limitats en comparació amb l'ecosistema gRPC.
+Tal com s'il·lustra a la Figura \ref{fig:comparativa_protocols_ram}, les arquitectures basades en ZeroMQ presenten la petjada de memòria (\textit{RAM Footprint}) més baixa sota estrès (\textasciitilde 277-284~MB), aconseguint un estalvi crític per a dispositius \textit{Edge} limitats en comparació amb l'ecosistema gRPC.
 
 \begin{figure}[H]
     \centering
@@ -207,7 +207,7 @@ En Systemd s'inclouen les 10 execucions, ja que no s'hi ha registrat cap execuci
         \textbf{Mediana (\textit{Median})} & 454,76~ms & 1.369,67~ms \\
         \textbf{Mínim Registrat} & 403,15~ms & 973,70~ms \\
         \textbf{Màxim Registrat} & 509,38~ms & 2.170,28~ms \\
-        \textbf{Desviació Estàndard} & $\pm$45,38~ms & $\pm$405,20~ms \\
+        \textbf{Desviació Estàndard} & \textpm 45,38~ms & \textpm 405,20~ms\\
         \bottomrule
     \end{tabular}
     \caption{Anàlisi estadística del temps fins al criteri de recuperació de cada plataforma, excloent l'execució anòmala de K3s.}
@@ -223,7 +223,7 @@ Per mostrar l'impacte de l'execució anòmala, la Taula~\ref{tab:estadistiques_m
         \toprule
         \textbf{Mètrica} & \textbf{Systemd (n=10)} & \textbf{Kubernetes (K3s, n=10)} \\
         \midrule
-        \textbf{Mitjana} & 452,09~ms & $\approx$27.483,55~ms \\
+        \textbf{Mitjana} & 452,09~ms & $\approx$27.483,61~ms \\
         \textbf{Mínim Registrat} & 403,15~ms & 973,70~ms \\
         \textbf{Màxim Registrat} & 509,38~ms & 261.450~ms \\
         \bottomrule

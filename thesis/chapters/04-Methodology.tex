@@ -87,7 +87,7 @@ L'impacte de cada arquitectura es quantifica a través de quatre indicadors prin
     \item \textbf{Rendiment Global (\textit{Throughput}):} Avalua la capacitat de la xarxa i el processador sota estrès. Es defineix com la quantitat d'imatges (tensors) processades amb èxit per unitat de temps. Si $N$ és el nombre total d'imatges enviades i $T_{total}$ és l'interval de temps en segons des de la primera petició fins a l'última resposta:
         $$ Throughput = \frac{N}{T_{total}} \quad \text{[img/s]} $$
     
-    \item \textbf{Consum Mitjà de Recursos (RAM i CPU):} El consum base (en repòs) s'avalua capturant $k$ mostres discretes del monitoratge del sistema (mitjançant \texttt{ps} o cgroups) durant un període d'estabilització. La petjada de memòria es calcula com la mitjana aritmètica d'aquestes lectures:
+    \item \textbf{Consum Mitjà de Recursos (RAM i CPU):} El consum base (en repòs) s'avalua a nivell de node: després d'un període d'estabilització, l'script de benchmark llegeix via SSH la memòria utilitzada (\texttt{free -m}) i la CPU (\texttt{vmstat}) de cada \textit{Worker}. La petjada de memòria de la sessió és la mitjana aritmètica de les $k$ lectures (una per \textit{Worker}):
         $$ \overline{RAM}_{rep\text{ò}s} = \frac{1}{k} \sum_{i=1}^{k} RAM_i \quad \text{[MB]} $$    \item \textbf{Temps Mitjà de Recuperació (MTTR):} Temps requerit pel sistema (en mil·lisegons) per restablir el servei després de provocar la terminació forçada del procés principal mitjançant senyals de caiguda abrupta. En cada sessió es provoca la fallada en els dos \textit{Workers}, i l'MTTR de la sessió és la mitjana dels dos temps de recuperació.
 
     \end{itemize}
