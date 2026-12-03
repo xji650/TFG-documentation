@@ -180,7 +180,7 @@ Per tant, aquests valors representen el temps fins que cada plataforma assoleix 
 Tècnicament, en l'enfocament natiu el reinici del contenidor es resol localment al mateix node: Systemd, mitjançant la unitat definida amb Quadlet, supervisa el servei de Podman i en provoca el reinici sense necessitat de coordinació distribuïda.
 Kubernetes, en canvi, opera sota un model distribuït asíncron: el controlador \texttt{DaemonSet} detecta la desaparició del Pod i en crea un de substitut, que ha de ser preparat pel \texttt{Kubelet}, el motor de contenidors i els mecanismes de xarxa CNI abans d'assolir la condició \texttt{Ready} a través de l'API.
 
-Aquesta diferència en el sondeig i en el punt de mesura s'ha de tenir present en interpretar els resultats de l'MTTR (vegeu també la secció 5.7.1).
+Aquesta diferència en el sondeig i en el punt de mesura s'ha de tenir present en interpretar els resultats de l'MTTR (vegeu també la secció 5.7).
 
 A més, l'assoliment de la condició \texttt{Ready} del Pod substitut no garanteix per si sol que el contenidor anterior hagi acabat la seva execució al node, tal com s'explica a la secció 5.7.1.
 
@@ -253,7 +253,7 @@ En l'arquitectura Systemd, els contenidors utilitzen una xarxa de tipus pont (\t
 Les proves realitzades no permeten aïllar la contribució individual d'aquests components a la diferència de throughput observada.
 
 \section{Conclusions}
-L'avaluació empírica conclou que portar Kubernetes a l'Edge no és "gratuït". 
+L'avaluació empírica conclou que portar Kubernetes a l'Edge no és «gratuït». 
 L'orquestrador introdueix penalitzacions tangibles: incrementa la petjada de memòria en repòs al voltant d'un 15~\%; en les execucions normals, el temps mitjà fins que un Pod substitut assoleix la condició \texttt{Ready} a K3s és aproximadament 3,3 vegades superior al temps fins que la unitat \texttt{worker.service} torna a l'estat \texttt{active} en Systemd; i presenta un rendiment de xarxa gairebé un 31~\% inferior en la configuració avaluada, una diferència compatible amb el sobrecost de la pila de xarxa de K3s.
 
 No obstant això, la decisió arquitectònica ha de considerar la complexitat de gestió (\textit{Management Complexity}). Systemd ofereix el màxim rendiment brut, però manca d'escalabilitat horitzontal nativa, balanceig de càrrega integrat i gestió declarativa, requerint eines externes (com Ansible) per emular un control centralitzat.
