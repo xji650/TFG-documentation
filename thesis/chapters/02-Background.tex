@@ -66,7 +66,7 @@ En entorns perimetrals, l'eficiència en el trànsit de dades és tan crítica c
 \textbf{Formats de serialització de dades:}
 La informació s'estructura habitualment sota dos enfocaments. D'una banda, els formats basats en text pla (com ara JSON o XML), altament llegibles per a humans però llastats per capçaleres repetitives i un cost de processament elevat per a la CPU. De l'altra, els formats binaris (com MessagePack o Protocol Buffers), els quals inverteixen la legibilitat humana en favor d'una gran lleugeresa i d'una serialització extremadament ràpida a nivell de maquinari, reduint de manera notable la latència.
 
-\section{Protocols de comunicació avaluats:}
+\section{Protocols de comunicació avaluats}
 \begin{itemize}
     \item \textbf{HTTP/REST:} L'estàndard web clàssic, generalment combinat amb JSON. Malgrat la seva simplicitat d'implementació, resulta pesat per a un flux massiu de missatges a causa del volum de les capçaleres de xarxa.
     \item \textbf{gRPC:} Desenvolupat per Google, empra el protocol HTTP/2 conjuntament amb la serialització binària de Protobuf. Permet la multiplexació de peticions i ofereix un rendiment òptim en arquitectures de microserveis.
@@ -74,7 +74,7 @@ La informació s'estructura habitualment sota dos enfocaments. D'una banda, els 
 \end{itemize}
 
 \section{Exigències computacionals de les càrregues de treball d'intel·ligència artificial}
-L'aplicació pràctica d'aquestes optimitzacions es materialitza en l'execució de models d'Intel·ligència Artificial als extrems de la xarxa. Els algorismes d'\textit{Deep Learning} requereixen allotjar estructures de dades complexes (tensors) a la memòria RAM durant tot el procés d'inferència o entrenament. Qualsevol penalització estructural de la infraestructura (com el sobrecost d'un orquestrador) sostreu recursos de còmput crítics directament al model d'IA, degradant-ne el rendiment global.
+L'aplicació pràctica d'aquestes optimitzacions es materialitza en l'execució de models d'Intel·ligència Artificial als extrems de la xarxa. Els algorismes de \textit{Deep Learning} requereixen allotjar estructures de dades complexes (tensors) a la memòria RAM durant tot el procés d'inferència o entrenament. Qualsevol penalització estructural de la infraestructura (com el sobrecost d'un orquestrador) sostreu recursos de còmput crítics directament al model d'IA, degradant-ne el rendiment global.
 
 Per quantificar empíricament aquest impacte, s'utilitza com a referència el conjunt de dades MNIST, un estàndard clàssic de reconeixement de dígits manuscrits que permet enviar un flux constant de dades estructurades als contenidors objecte d'estudi \cite{tensorflow_mnist}.
 \begin{figure}[H]

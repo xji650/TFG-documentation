@@ -33,7 +33,7 @@ Per contextualitzar adequadament l'avaluació en maquinari de capacitats reduïd
     \label{tab:testbed_general}
 \end{table}
 
-A causa del consum de memòria del pla de control de Kubernetes, el dimensionament del maquinari es va adaptar a les diferents fases del projecte, tal com es detalla a la Taula~\ref{tab:testbed_general}:
+A causa del consum de memòria dels components de Kubernetes, el dimensionament del maquinari es va adaptar a les diferents fases del projecte, tal com es detalla a la Taula~\ref{tab:testbed_general}:
 \begin{itemize}
     \item \textbf{Fase nativa preliminar (Systemd + Podman):} Durant les proves de viabilitat inicials, els nodes perimetrals es van configurar amb un perfil altament restrictiu de \textbf{2~vCPUs}, \textbf{2~GB de RAM} i \textbf{20~GB} d'emmagatzematge. Aquest dimensionament va permetre avaluar l'operativitat de la pila nativa en condicions de recursos mínims.
     \item \textbf{Fase d'orquestració (K3s):} L'execució de la pila de K3s sobre l'entorn inicial de 2~GB de RAM va provocar fallades d'execució per esgotament de memòria (\textit{Out-Of-Memory}, OOM). Per aquest motiu, va caldre redimensionar els nodes a \textbf{2~vCPUs}, \textbf{4~GB de RAM} i \textbf{35~GB} d'emmagatzematge de disc.
