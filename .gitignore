@@ -10,7 +10,6 @@
 *.lof
 *.lot
 *.synctex.gz
-presentation/slides.pdf
 presentation/*.nav
 presentation/*.snm
 presentation/*.vrb

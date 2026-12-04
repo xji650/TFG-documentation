@@ -1,95 +1,367 @@
-\documentclass[aspectratio=169]{beamer}
+\documentclass[aspectratio=169,xcolor=table]{beamer}
 
 \usetheme{default}
 \usefonttheme{professionalfonts}
 
 \usepackage{xcolor}
 \definecolor{udlpurple}{RGB}{146,39,143}
+\definecolor{sysblue}{RGB}{37,99,168}
+\definecolor{k3sorange}{RGB}{224,138,46}
+\definecolor{k3sdark}{RGB}{168,82,12}
+\definecolor{softgray}{RGB}{110,115,133}
 \usecolortheme[named=udlpurple]{structure}
 
-\setbeamertemplate{navigation symbols}{}        
-\setbeamertemplate{footline}[frame number]     
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
 \setbeamertemplate{itemize items}[circle]
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[catalan]{babel}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tikz}
+
+\graphicspath{{figures/}}
+
+% Barra horitzontal: \barra{color}{longitud en cm}{etiqueta}{valor}
+\newcommand{\barra}[4]{%
+  \begin{tikzpicture}[baseline=(b.base)]
+    \node[anchor=west, text width=1.6cm, font=\bfseries\small, text=#1] (b) at (0,0) {#3};
+    \fill[#1] (1.8,-0.28) rectangle ++(#2,0.56);
+    \node[anchor=west, font=\bfseries] at (1.9+#2,0) {#4};
+  \end{tikzpicture}}
+
+% Xifra gran amb text a sota
+\newcommand{\xifra}[3]{%
+  \begin{minipage}[t]{\linewidth}\centering
+    {\fontsize{26}{28}\selectfont\bfseries\color{#1}#2}\\[4pt]
+    {\small #3}
+  \end{minipage}}
 
 %---------------------------------------------------------------------------
 % Portada
 %---------------------------------------------------------------------------
-\title{Títol del TFG/TFM}
+\title{Comparativa de Systemd amb Kubernetes a l'entorn Edge}
 \subtitle{Universitat de Lleida — Escola Politècnica Superior}
-\author{Nom Cognoms}
-\institute{Director/a: Nom Cognoms}
-\date{\today}
+\author{XiaoLong Ji}
+\institute{Directors: Oriol Agost Batalla i Jordi Mateo Fornés}
+\date{Desembre 2026}
+\titlegraphic{\includegraphics[height=0.9cm]{logo-eps}}
 
 \begin{document}
 
 \begin{frame}
     \titlepage
+    \note{Presento el TFG: compara Kubernetes (K3s) amb una alternativa nativa basada en Systemd i Podman per a nodes Edge.}
 \end{frame}
 
-\begin{frame}{Outline}
+\begin{frame}{Índex}
     \tableofcontents
 \end{frame}
 
 %===========================================================================
-\section{Introduction}
+\section{Introducció}
 %===========================================================================
 
-\begin{frame}{Motivation}
-
+\begin{frame}{Motivació}
+    \begin{columns}[T]
+        \column{0.32\textwidth}
+        \textbf{\color{sysblue}Recursos limitats}\\[3pt]
+        \small Els nodes Edge tenen poca CPU i RAM. Aquí: 2 vCPU i 4 GB per Worker.
+        \column{0.32\textwidth}
+        \textbf{\color{sysblue}Cost permanent}\\[3pt]
+        \small Kubernetes manté processos actius fins i tot en repòs: kubelet, motor de contenidors i xarxa virtual (SDN).
+        \column{0.32\textwidth}
+        \textbf{\color{sysblue}Alternativa nativa}\\[3pt]
+        \small Linux ja porta Systemd. Amb Podman, Quadlets i Ansible pot fer de ``mini orquestrador''.
+    \end{columns}
+    \vfill
+    \begin{center}
+        \large Cada megabyte que consumeix l'orquestrador es resta a la càrrega d'IA.
+    \end{center}
+    \vfill
+    \note{Kubernetes, fins i tot en versions lleugeres com K3s, manté processos sempre actius. La pregunta és si podem fer el mateix amb eines que Linux ja porta.}
 \end{frame}
 
-\begin{frame}{Objectives}
-
+\begin{frame}{Objectius}
+    \begin{block}{Pregunta de recerca}
+        Quin sobrecost introdueix Kubernetes (K3s) en un node Edge, comparat amb una arquitectura nativa basada en Systemd i Podman?
+    \end{block}
+    \vspace{0.6em}
+    Es mesura amb la mateixa càrrega d'IA (inferència d'una CNN sobre MNIST) i el mateix maquinari:
+    \begin{itemize}
+        \item Consum de RAM i CPU en repòs
+        \item Throughput (imatges/s) amb 4 protocols de comunicació
+        \item Temps de recuperació després d'una fallada (MTTR)
+        \item Temps de desplegament
+    \end{itemize}
+    \note{No es tracta de dir quina opció és millor en general, sinó de mesurar què es guanya i què es perd en un escenari concret.}
 \end{frame}
 
 %===========================================================================
-\section{State of the Art}
+\section{Solució proposada}
 %===========================================================================
 
-\begin{frame}{State of the Art}
+\begin{frame}{Arquitectures: mateix codi, dues plataformes}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Natiu: Systemd}
+            \small
+            \textbf{Màster:} Ansible desplega per SSH\\[2pt]
+            \textbf{Cada Worker:}
+            \begin{itemize}
+                \item Systemd supervisa i reinicia (\texttt{Restart=always})
+                \item Quadlet \texttt{worker.container} $\rightarrow$ Podman rootless
+                \item Xarxa bridge local de Podman
+            \end{itemize}
+        \end{block}
+        \column{0.48\textwidth}
+        \begin{block}{Distribuït: K3s}
+            \small
+            \textbf{Màster (K3s server):} Ansible + \texttt{kubectl apply}\\[2pt]
+            \textbf{Cada Worker:}
+            \begin{itemize}
+                \item Agent K3s (kubelet) reconcilia l'estat (DaemonSet)
+                \item containerd executa el Pod
+                \item Flannel VXLAN + NodePort 30000
+            \end{itemize}
+        \end{block}
+    \end{columns}
+    \vfill
+    \small En totes dues, la imatge es construeix al Màster i s'envia com a \texttt{.tar} (patró \textit{air-gapped}).
+    \note{El codi i la imatge OCI són idèntics; només canvia la plataforma que els gestiona.}
+\end{frame}
 
+\begin{frame}{Entorn experimental}
+    \small
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Component} & \textbf{Especificació} \\
+        \midrule
+        Node Màster   & WSL2 · 32 vCPU · 16 GB RAM · Ubuntu 22.04 \\
+        2 nodes Worker & VMware · 2 vCPU · 4 GB RAM · 35 GB · Ubuntu 24.04 \\
+        Natiu         & Podman 4.9.3 · Systemd 255 · Ansible 2.17 \\
+        Distribuït    & K3s v1.35.4+k3s1 · containerd · Flannel (VXLAN) \\
+        Xarxa         & Enllaç virtual d'1 Gbps · IP per DHCP (Netplan) \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \begin{alertblock}{Primer resultat}
+        Amb 2 GB de RAM, K3s fallava per falta de memòria (OOM). Tots els tests finals s'han fet amb 4 GB, igual per a les dues plataformes.
+    \end{alertblock}
+    \note{Al principi els Workers tenien 2 GB; Systemd funcionava però K3s no. Per comparar en igualtat, tot amb 4 GB.}
+\end{frame}
+
+\begin{frame}{Metodologia}
+    \begin{columns}[T]
+        \column{0.24\textwidth}\centering\textbf{\color{udlpurple}Fase 1}\\\small Protocols sobre Systemd
+        \column{0.24\textwidth}\centering\textbf{\color{udlpurple}Fase 2}\\\small Serialització binària
+        \column{0.24\textwidth}\centering\textbf{\color{udlpurple}Fase 3}\\\small Validació sobre K3s
+        \column{0.24\textwidth}\centering\textbf{\color{udlpurple}Fase 4}\\\small Comparativa final (ZeroMQ + MessagePack)
+    \end{columns}
+    \vspace{1.2em}
+    \begin{columns}[T]
+        \column{0.24\textwidth}\xifra{udlpurple}{10}{sessions per protocol i plataforma}
+        \column{0.24\textwidth}\xifra{udlpurple}{2}{execucions del client per sessió}
+        \column{0.24\textwidth}\xifra{udlpurple}{2.000}{imatges per execució (1.000 per Worker)}
+        \column{0.24\textwidth}\xifra{udlpurple}{120 s}{de refredament i reinici entre execucions}
+    \end{columns}
+    \vfill
+    \small Pipeline automatitzat (Bash + Ansible); les mètriques es guarden en CSV.
+    \note{Primer es tria el protocol sobre l'entorn natiu, es valida sobre K3s i es fa la comparativa final.}
+\end{frame}
+
+\begin{frame}{Càrrega de treball: CNN sobre MNIST}
+    \begin{columns}[c]
+        \column{0.38\textwidth}
+        \small
+        \begin{itemize}
+            \item 2 capes convolucionals (32 i 64 filtres) + 2 capes denses
+            \item SGD (lr 0,01, momentum 0,9), batch 64
+            \item 1 època $\rightarrow$ validació propera al 98\,\%
+        \end{itemize}
+        \vspace{0.5em}
+        {\footnotesize\color{softgray} L'objectiu no és optimitzar el model, sinó tenir una inferència real que estressi CPU, RAM i xarxa.}
+        \column{0.60\textwidth}
+        \includegraphics[width=\linewidth]{prediccions}
+    \end{columns}
+    \note{Les prediccions de la dreta les fan els Workers: també demostren que les dades arriben sense corrompre's.}
+\end{frame}
+
+\begin{frame}{Selecció del protocol de comunicació}
+    \footnotesize
+    \centering
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        \textbf{Protocol (Systemd)} & \textbf{img/s} & \textbf{RTT (ms)} & \textbf{T. proc. (ms)} & \textbf{RAM (MB)} & \textbf{Payload (MB)} \\
+        \midrule
+        HTTP / JSON        & 2.451,78 & 429,27 & 415,03 & 328,96 & 15,59 \\
+        gRPC / Protobuf    & 8.594,21 & 223,89 & 200,66 & 309,52 & 2,99 \\
+        ZeroMQ / Protobuf  & 9.092,66 & 216,63 & 202,14 & 277,22 & 2,99 \\
+        \rowcolor{udlpurple!12}
+        \textbf{ZeroMQ / MessagePack} & \textbf{9.053,76} & \textbf{215,61} & \textbf{199,55} & \textbf{284,26} & \textbf{2,99} \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \raggedright\small
+    \begin{itemize}
+        \item El format binari redueix el payload de 15,59 a 2,99 MB i multiplica el throughput per $\sim$3,7.
+        \item MessagePack és un 0,4\,\% més lent que Protobuf, però no cal compilar contractes \texttt{.proto}: s'escull per simplicitat.
+    \end{itemize}
+    \note{Mitjana de 10 sessions sobre Systemd.}
 \end{frame}
 
 %===========================================================================
-\section{Proposed Solution}
+\section{Resultats}
 %===========================================================================
 
-\begin{frame}{Methodology}
-
+\begin{frame}{Resultats: K3s respecte de Systemd}
+    \begin{center}
+        \large Kubernetes a l'Edge no és gratuït
+    \end{center}
+    \vspace{1em}
+    \begin{columns}[T]
+        \column{0.32\textwidth}\xifra{k3sdark}{+15\,\%}{de RAM en repòs\\(834,4 vs 722,5 MB)}
+        \column{0.32\textwidth}\xifra{k3sdark}{$-$31\,\%}{de throughput\\(6.269 vs 9.054 img/s)}
+        \column{0.32\textwidth}\xifra{k3sdark}{$\times$3,3}{de temps de recuperació\\(1.487 vs 452 ms)}
+    \end{columns}
+    \vfill
+    {\footnotesize\color{softgray} ZeroMQ + MessagePack · mateix maquinari (2 vCPU, 4 GB) · mitjana de 10 sessions}
 \end{frame}
 
-\begin{frame}{Implementation}
-
+\begin{frame}{Consum de RAM en repòs}
+    \barra{sysblue}{7.23}{Systemd}{722,5 MB}\\[8pt]
+    \barra{k3sorange}{8.34}{K3s}{834,4 MB}
+    \vfill
+    \begin{itemize}
+        \item \textbf{+112 MB (+15\,\%)}: agent de K3s, containerd i Flannel, sempre actius.
+        \item CPU en repòs: $<$0,1\,\% amb Systemd i 0,80\,\% amb K3s.
+    \end{itemize}
+    {\footnotesize\color{softgray} Mesura del node sencer (\texttt{free -m} i \texttt{vmstat} per SSH), mitjana dels 2 Workers i 10 sessions.}
 \end{frame}
 
-%===========================================================================
-\section{Results}
-%===========================================================================
+\begin{frame}{Throughput}
+    \barra{sysblue}{9.05}{Systemd}{9.054 img/s}\\[8pt]
+    \barra{k3sorange}{6.27}{K3s}{6.269 img/s}
+    \vfill
+    \begin{itemize}
+        \item K3s processa un \textbf{31\,\% menys} d'imatges per segon.
+        \item Diferència compatible amb el cost de la xarxa de K3s (Flannel VXLAN i NodePort) enfront del bridge local de Podman.
+        \item Les proves no permeten aïllar quina part aporta cada component.
+    \end{itemize}
+\end{frame}
 
-\begin{frame}{Results}
+\begin{frame}{Temps de recuperació (MTTR)}
+    \barra{sysblue}{2.71}{Systemd}{452 ms}\\[8pt]
+    \barra{k3sorange}{8.92}{K3s}{1.487 ms}
+    \vfill
+    \begin{columns}[T]
+        \column{0.58\textwidth}
+        \small\textbf{Criteris diferents:} Systemd $\rightarrow$ \texttt{worker.service} torna a \texttt{active}; K3s $\rightarrow$ el Pod substitut arriba a \texttt{Ready}. No és el moment exacte en què el Worker torna a fer inferència.
+        \column{0.38\textwidth}
+        \small
+        Mediana: 454,76 vs 1.369,67 ms\\
+        Desviació: $\pm$45,38 vs $\pm$405,20 ms\\
+        {\color{softgray} n = 10 (Systemd) · n = 9 (K3s)}
+    \end{columns}
+\end{frame}
 
+\begin{frame}{Execució anòmala a K3s}
+    \begin{columns}[T]
+        \column{0.34\textwidth}
+        \centering
+        {\fontsize{30}{32}\selectfont\bfseries\color{k3sdark}521 s}\\[4pt]
+        \small Pod de \texttt{node-b} fins a \texttt{Ready} (\texttt{node-a}: 1,58 s)\\[4pt]
+        {\footnotesize\color{softgray} Mitjana de la sessió: 261.450 ms}
+        \column{0.62\textwidth}
+        \small
+        \begin{itemize}
+            \item Les sessions amb MTTR $>$ 10.000 ms s'\textbf{exclouen} de la mitjana, la mediana i la desviació.
+            \item Es \textbf{conserven i s'analitzen} per separat. Amb aquesta sessió, la mitjana de K3s seria $\approx$27.483,61 ms.
+            \item Causa \textbf{no determinada}. Hipòtesi: un bloqueig de Flannel en gestionar la IP virtual.
+            \item Amb gRPC hi va haver un cas semblant, també a \texttt{node-b}.
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Resum global}
+    \footnotesize
+    \begin{tabular}{@{}lrrl@{}}
+        \toprule
+        \textbf{Mètrica} & \textbf{Systemd} & \textbf{K3s} & \textbf{Millor} \\
+        \midrule
+        RAM en repòs                    & 722,50 MB      & 834,40 MB      & {\color{sysblue}Systemd} (K3s +15\,\%) \\
+        CPU en repòs                    & $<$0,1\,\%     & 0,80\,\%       & {\color{sysblue}Systemd} \\
+        Throughput                      & 9.053,76 img/s & 6.269,21 img/s & {\color{sysblue}Systemd} (K3s $-$31\,\%) \\
+        MTTR (sense l'execució anòmala) & 452,09 ms      & 1.487,28 ms    & {\color{sysblue}Systemd} (K3s $\times$3,3) \\
+        Temps de desplegament           & 218,67 s       & 145,16 s       & {\color{k3sdark}K3s} (73,5 s menys) \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    {\footnotesize\color{softgray} El temps de desplegament correspon a les configuracions avaluades; la diferència no s'atribueix a un únic component.}
 \end{frame}
 
 %===========================================================================
 \section{Conclusions}
 %===========================================================================
 
-\begin{frame}{Conclusions and Future Work}
+\begin{frame}{Conclusions}
+    \begin{center}\large No hi ha una opció millor: depèn de l'escenari\end{center}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{block}{Systemd + Podman + Ansible}
+            \small Nodes Edge aïllats
+            \begin{itemize}
+                \item Recursos molt limitats
+                \item Rendiment i latència crítics
+                \item Recuperació local i ràpida
+            \end{itemize}
+        \end{block}
+        \column{0.48\textwidth}
+        \begin{block}{Kubernetes (K3s)}
+            \small Flotes distribuïdes
+            \begin{itemize}
+                \item Gestió declarativa i centralitzada
+                \item Reconciliació automàtica de l'estat
+                \item Actualitzacions sobre molts dispositius
+            \end{itemize}
+        \end{block}
+    \end{columns}
+    \vfill
+    \small\textbf{Aportació:} dades pròpies que quantifiquen el cost de K3s amb inferència d'IA real, i un entorn de proves automatitzat i reproduïble.
+\end{frame}
 
+\begin{frame}{Limitacions i treball futur}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Limitacions}
+        \begin{itemize}\small
+            \item Màquines virtuals x86, no maquinari ARM real
+            \item Xarxa local ideal, sense pèrdues ni \textit{jitter}
+            \item Model lleuger (MNIST)
+            \item Sense monitoratge de temperatura ni de \textit{throttling}
+        \end{itemize}
+        \column{0.48\textwidth}
+        \textbf{Treball futur}
+        \begin{itemize}\small
+            \item Substituir Flannel per Cilium (eBPF)
+            \item Acceleradors: GPU i NPU
+            \item Brokers lleugers: NATS o MQTT
+            \item Transferència de tensors \textit{zero-copy}
+        \end{itemize}
+    \end{columns}
 \end{frame}
 
 \begin{frame}
     \centering
-    \Large Thank you for your attention.
+    \Large Gràcies per la vostra atenció.
 
     \vspace{1em}
-    \normalsize Questions?
+    \normalsize Preguntes?
+
+    \vspace{2em}
+    \footnotesize Codi i documentació: \texttt{github.com/xji650/tfg-systemd-kubernetes}
 \end{frame}
 
 \end{document}
