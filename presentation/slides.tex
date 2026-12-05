@@ -144,11 +144,11 @@
         \toprule
         \textbf{Component} & \textbf{Especificació} \\
         \midrule
-        Node Màster   & WSL2 · 32 vCPU · 16 GB RAM · Ubuntu 22.04 \\
-        2 nodes Worker & VMware · 2 vCPU · 4 GB RAM · 35 GB · Ubuntu 24.04 \\
-        Natiu         & Podman 4.9.3 · Systemd 255 · Ansible 2.17 \\
-        Distribuït    & K3s v1.35.4+k3s1 · containerd · Flannel (VXLAN) \\
-        Xarxa         & Enllaç virtual d'1 Gbps · IP per DHCP (Netplan) \\
+        Node Màster   & WSL2 $\cdot$ 32 vCPU $\cdot$ 16 GB RAM $\cdot$ Ubuntu 22.04 \\
+        2 nodes Worker & VMware $\cdot$ 2 vCPU $\cdot$ 4 GB RAM $\cdot$ 35 GB $\cdot$ Ubuntu 24.04 \\
+        Natiu         & Podman 4.9.3 $\cdot$ Systemd 255 $\cdot$ Ansible 2.17 \\
+        Distribuït    & K3s v1.35.4+k3s1 $\cdot$ containerd $\cdot$ Flannel (VXLAN) \\
+        Xarxa         & Enllaç virtual d'1 Gbps $\cdot$ IP per DHCP (Netplan) \\
         \bottomrule
     \end{tabular}
     \vfill
@@ -232,7 +232,7 @@
         \column{0.32\textwidth}\xifra{k3sdark}{$\times$3,3}{de temps de recuperació\\(1.487 vs 452 ms)}
     \end{columns}
     \vfill
-    {\footnotesize\color{softgray} ZeroMQ + MessagePack · mateix maquinari (2 vCPU, 4 GB) · mitjana de 10 sessions}
+    {\footnotesize\color{softgray} ZeroMQ + MessagePack $\cdot$ mateix maquinari (2 vCPU, 4 GB) $\cdot$ mitjana de 10 sessions}
 \end{frame}
 
 \begin{frame}{Consum de RAM en repòs}
@@ -268,7 +268,7 @@
         \small
         Mediana: 454,76 vs 1.369,67 ms\\
         Desviació: $\pm$45,38 vs $\pm$405,20 ms\\
-        {\color{softgray} n = 10 (Systemd) · n = 9 (K3s)}
+        {\color{softgray} n = 10 (Systemd) $\cdot$ n = 9 (K3s)}
     \end{columns}
 \end{frame}
 
