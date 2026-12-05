@@ -105,6 +105,47 @@
 \end{frame}
 
 %===========================================================================
+\section{Estat de l'art}
+%===========================================================================
+
+\begin{frame}{Marc teòric: conceptes clau}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{\color{sysblue}Contenidors rootless}\\
+        \small Podman executa contenidors sense dimoni central ni permisos de root. Els Quadlets els converteixen en serveis de Systemd.\\[8pt]
+        \normalsize\textbf{\color{sysblue}Kubernetes lleuger (K3s)}\\
+        \small Tot el pla de control en un sol binari. A cada node, l'agent (kubelet) reconcilia l'estat i containerd executa els Pods.
+        \column{0.48\textwidth}
+        \textbf{\color{sysblue}Xarxa virtual (SDN)}\\
+        \small Flannel crea una xarxa \textit{overlay} entre nodes amb túnels VXLAN: cada paquet s'encapsula, i això té un cost.\\[8pt]
+        \normalsize\textbf{\color{sysblue}Serialització}\\
+        \small JSON és text i cal analitzar-lo. Protobuf (amb esquema) i MessagePack (sense esquema) són binaris i més compactes.
+    \end{columns}
+    \note{Quatre conceptes per entendre la comparativa: com s'executen els contenidors a cada plataforma, què fa K3s a cada node, per què la xarxa virtual té un cost i per què el format de les dades importa.}
+\end{frame}
+
+\begin{frame}{Estat de l'art}
+    \footnotesize
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+        \toprule
+        \textbf{Treball} & \textbf{Plataforma} & \textbf{Mètrica} & \textbf{Limitació respecte a aquest TFG} \\
+        \midrule
+        Koukis et al. (2024) & K3s vs MicroK8s & RAM i CPU & No avalua càrrega d'inferència d'IA. \\
+        Carson et al. (2025) & Contenidors standalone & Temps de desplegament & No compara amb Kubernetes en el mateix maquinari. \\
+        Kumar et al. (2026) & MessagePack, CBOR, Protobuf & Payload i throughput & Xarxa simulada, sense SDN ni inferència. \\
+        Santos et al. (2025) & Flannel (VXLAN vs UDP) & Throughput i CPU & Sense IA ni comparació amb execució nativa. \\
+        \midrule
+        \textbf{Aquest treball} & \textbf{Systemd vs K3s} & \textbf{RAM, MTTR, throughput} & \textbf{Cost combinat d'orquestració i xarxa amb inferència real.} \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    \begin{block}{Buit identificat}
+        \small No s'han trobat treballs que mesurin alhora el cost de l'orquestrador i de la seva xarxa virtual sobre una càrrega d'IA real, comparat amb una alternativa nativa en el mateix maquinari.
+    \end{block}
+    \note{Hi ha estudis que comparen distribucions de Kubernetes, formats de serialització o el rendiment de Flannel, però cadascun per separat i sense inferència real. Aquest treball els combina.}
+\end{frame}
+
+%===========================================================================
 \section{Solució proposada}
 %===========================================================================
 
