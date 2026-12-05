@@ -43,15 +43,20 @@
 % Portada
 %---------------------------------------------------------------------------
 \title{Comparativa de Systemd amb Kubernetes a l'entorn Edge}
-\subtitle{Universitat de Lleida — Escola Politècnica Superior}
+\subtitle{Universitat de Lleida --- Escola Politècnica Superior}
 \author{XiaoLong Ji}
 \institute{Directors: Oriol Agost Batalla i Jordi Mateo Fornés}
 \date{Desembre 2026}
-\titlegraphic{\includegraphics[height=0.9cm]{logo-eps}}
 
 \begin{document}
 
 \begin{frame}
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=north west] at ([xshift=1.5cm, yshift=-0.45cm]current page.north west)
+            {\includegraphics[height=1.1cm]{logo-udl-eps}};
+        \node[anchor=north east] at ([xshift=-1.5cm, yshift=-0.3cm]current page.north east)
+            {\includegraphics[height=1.4cm]{logo-igualada}};
+    \end{tikzpicture}
     \titlepage
     \note{Presento el TFG: compara Kubernetes (K3s) amb una alternativa nativa basada en Systemd i Podman per a nodes Edge.}
 \end{frame}
@@ -361,7 +366,11 @@
     \normalsize Preguntes?
 
     \vspace{2em}
-    \footnotesize Codi i documentació: \texttt{github.com/xji650/tfg-systemd-kubernetes}
+    \footnotesize Codi: \texttt{https://github.com/xji650/tfg-systemd-kubernetes}
+    
+    \vspace{0.5em}
+    \footnotesize Documentación: \texttt{https://xji650.github.io/tfg-systemd-kubernetes}
+    
 \end{frame}
 
 \end{document}
