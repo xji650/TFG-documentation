@@ -15,12 +15,34 @@
 \setbeamertemplate{footline}[frame number]
 \setbeamertemplate{itemize items}[circle]
 
+% --- Barra de navegació: apartats a dalt + línia de progrés ---
+\setbeamerfont{section in head/foot}{size=\scriptsize}
+\setbeamercolor{section in head/foot}{fg=udlpurple, bg=white}
+\setbeamertemplate{section in head/foot shaded}[default][35]
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.6ex, dp=1.1ex]{section in head/foot}%
+    \insertsectionnavigationhorizontal{\paperwidth}{\hskip0pt plus1fill}{\hskip0pt plus1fill}%
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \begin{tikzpicture}
+    \pgfmathsetlengthmacro{\progres}{\paperwidth*\insertframenumber/\inserttotalframenumber}
+    \fill[udlpurple!15] (0,0) rectangle (\paperwidth,1.5pt);
+    \fill[udlpurple] (0,0) rectangle (\progres,1.5pt);
+  \end{tikzpicture}%
+}
+
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[catalan]{babel}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{tikz}
+\usepackage{listings}
+\usetikzlibrary{positioning}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        frame=single, rulecolor=\color{softgray!50}, backgroundcolor=\color{softgray!6},
+        commentstyle=\color{softgray}, showstringspaces=false, aboveskip=4pt, belowskip=4pt}
 
 \graphicspath{{figures/}}
 
@@ -50,6 +72,7 @@
 
 \begin{document}
 
+{\setbeamertemplate{headline}{}% portada sense barra de navegació
 \begin{frame}
     \begin{tikzpicture}[remember picture, overlay]
         \node[anchor=north west] at ([xshift=1.5cm, yshift=-0.45cm]current page.north west)
@@ -60,6 +83,7 @@
     \titlepage
     \note{Presento el TFG: compara Kubernetes (K3s) amb una alternativa nativa basada en Systemd i Podman per a nodes Edge.}
 \end{frame}
+}
 
 \begin{frame}{Índex}
     \tableofcontents
@@ -216,6 +240,71 @@
     \vfill
     \small Pipeline automatitzat (Bash + Ansible); les mètriques es guarden en CSV.
     \note{Primer es tria el protocol sobre l'entorn natiu, es valida sobre K3s i es fa la comparativa final.}
+\end{frame}
+
+\begin{frame}[fragile]{Implementació: desplegament}
+    \begin{columns}[T]
+        \column{0.46\textwidth}
+        \textbf{\color{sysblue}Systemd: Quadlet} {\footnotesize(\texttt{worker.container})}
+\begin{lstlisting}
+[Container]
+Image=localhost/worker-mnist:v1
+PublishPort=8000:8000
+Network=red.network
+
+[Service]
+Restart=always
+RestartSec=0
+\end{lstlisting}
+        \column{0.50\textwidth}
+        \textbf{\color{k3sdark}K3s: DaemonSet + Service} {\footnotesize(\texttt{worker-app.yaml})}
+\begin{lstlisting}
+kind: DaemonSet        # 1 Pod per Worker
+spec:
+  template:
+    spec:
+      affinity: ...    # mai al Master
+      containers:
+      - image: localhost/worker-mnist:v1
+        imagePullPolicy: Never
+---
+kind: Service
+spec:
+  type: NodePort       # port 30000
+\end{lstlisting}
+    \end{columns}
+    \vfill
+    \small\textbf{Air-gapped:} \texttt{podman save} $\rightarrow$ \texttt{.tar} $\rightarrow$ Ansible el copia $\rightarrow$ \texttt{podman load} / \texttt{k3s ctr images import}. Els Workers no descarreguen res d'Internet.
+    \note{El mateix contenidor es descriu de dues maneres. A Systemd, un Quadlet de pocs línies amb reinici immediat. A K3s, un DaemonSet que posa un Pod a cada Worker i un Service NodePort. En tots dos casos la imatge es copia com a fitxer .tar amb Ansible.}
+\end{frame}
+
+\begin{frame}{Implementació: pipeline de mesura}
+    \centering
+    \begin{tikzpicture}[
+        pas/.style={draw=udlpurple, fill=udlpurple!8, rounded corners=3pt, align=center,
+                    font=\scriptsize, minimum height=1.25cm, text width=1.6cm},
+        fl/.style={-latex, thick, udlpurple}]
+        \node[pas] (a) {\textbf{Desplegar}\\Ansible\\$\rightarrow T_{deploy}$};
+        \node[pas, right=0.3cm of a] (b) {\textbf{Repòs}\\\texttt{free -m}, \texttt{vmstat}\\per SSH};
+        \node[pas, right=0.3cm of b] (c) {\textbf{Caos}\\matar el contenidor\\$\rightarrow$ MTTR};
+        \node[pas, right=0.3cm of c] (d) {\textbf{Càrrega}\\\texttt{master.py}\\2 $\times$ 2.000 img};
+        \node[pas, right=0.3cm of d] (e) {\textbf{Extracció}\\regex $\rightarrow$ CSV};
+        \node[pas, right=0.3cm of e] (f) {\textbf{Reinici}\\+ 120 s de\\refredament};
+        \foreach \x/\y in {a/b, b/c, c/d, d/e, e/f} \draw[fl] (\x) -- (\y);
+    \end{tikzpicture}
+    \vfill
+    \raggedright\footnotesize
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \textbf{Fallada provocada} & \textbf{Recuperat quan\ldots} \\
+        \midrule
+        Systemd & \texttt{podman kill} & \texttt{systemctl -{}-user is-active} (sondeig cada 50 ms) \\
+        K3s     & \texttt{kubectl delete pod -{}-force} & el Pod nou està \texttt{Ready} (sondeig cada 100 ms) \\
+        \bottomrule
+    \end{tabular}
+    \vfill
+    {\footnotesize\color{softgray} Tot automatitzat amb \texttt{orchestrate\_benchmarks.sh} i \texttt{generate\_benchmarks.sh}: 10 sessions per protocol i plataforma.}
+    \note{Cada sessió segueix el mateix cicle: desplegar i cronometrar, mesurar en repòs, provocar una fallada per mesurar el MTTR, enviar la càrrega, extreure les mètriques al CSV i reiniciar amb un refredament de 120 segons.}
 \end{frame}
 
 \begin{frame}{Càrrega de treball: CNN sobre MNIST}
